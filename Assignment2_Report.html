@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment 2 - Easy Fuel REST API Specification</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; line-height: 1.5; color: #111; }
+    h1, h2, h3 { margin-bottom: 8px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid #999; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f2f2f2; }
+    code, pre { background: #f7f7f7; border: 1px solid #ddd; }
+    pre { padding: 12px; overflow-x: auto; }
+    .small { font-size: 13px; color: #444; }
+  </style>
+</head>
+<body>
+  <h1>Assignment 2 - Advanced Web Technology</h1>
+  <h2>Complete REST API Specification Implementation</h2>
+
+  <h3>1) Project and Group Information</h3>
+  <p><strong>Project Title:</strong> Easy Fuel - On-Demand Fuel Delivery Platform</p>
+  <p><strong>Backend Stack:</strong> Node.js + Express.js (in-memory data store for assignment demo)</p>
+  <p><strong>Validation:</strong> Zod</p>
+  <p><strong>Authentication:</strong> JWT (Bearer Token) + Refresh Token</p>
+  <p><strong>Group Member 1:</strong> Wasif Ali (FA23-BSE-100)</p>
+  <p><strong>Group Member 2:</strong> Sufian Siddique (FA23-BSE-090)</p>
+  <p><strong>Repository Link:</strong> <a href="https://github.com/your-username/Easy-Fuel-ZA/tree/main/LabMidAWT">https://github.com/your-username/Easy-Fuel-ZA/tree/main/LabMidAWT</a></p>
+  <p class="small">Replace repository URL with your actual public GitHub repository link before final submission.</p>
+
+  <h3>2) Brief Project Overview</h3>
+  <p>
+    Easy Fuel is a multi-role platform where customers place fuel orders, suppliers manage stock/pricing, drivers complete deliveries,
+    and admins monitor platform operations. This implementation focuses on complete REST API specification with secure authentication,
+    modular routing, role-based authorization, validation, sanitization, and robust error handling.
+  </p>
+
+  <h3>3) Modules / Entities / Router Prefixes</h3>
+  <table>
+    <tr><th>Module</th><th>Router Prefix</th></tr>
+    <tr><td>Authentication</td><td>/api/auth</td></tr>
+    <tr><td>Users</td><td>/api/users</td></tr>
+    <tr><td>Customers</td><td>/api/customers</td></tr>
+    <tr><td>Suppliers</td><td>/api/suppliers</td></tr>
+    <tr><td>Drivers</td><td>/api/drivers</td></tr>
+    <tr><td>Products</td><td>/api/products</td></tr>
+    <tr><td>Depots</td><td>/api/depots</td></tr>
+    <tr><td>Orders</td><td>/api/orders</td></tr>
+    <tr><td>Deliveries</td><td>/api/deliveries</td></tr>
+    <tr><td>Payments</td><td>/api/payments</td></tr>
+    <tr><td>Notifications</td><td>/api/notifications</td></tr>
+    <tr><td>Admin</td><td>/api/admin</td></tr>
+  </table>
+
+  <h3>4) Authentication and Authorization</h3>
+  <ul>
+    <li>JWT access tokens using <code>Authorization: Bearer &lt;token&gt;</code></li>
+    <li>Refresh token endpoint for long-lived sessions</li>
+    <li>Role-based authorization middleware (<code>customer</code>, <code>supplier</code>, <code>driver</code>, <code>admin</code>)</li>
+    <li>Unauthorized requests return <code>401</code>; forbidden role access returns <code>403</code></li>
+  </ul>
+
+  <h3>5) Middleware and Security Features</h3>
+  <ul>
+    <li><code>express.json()</code> for JSON parsing</li>
+    <li>CORS middleware for frontend origin control</li>
+    <li>Input sanitization middleware (trims input, removes unsafe angle bracket chars)</li>
+    <li>Validation middleware using Zod schemas</li>
+    <li>Rate limiting middleware on auth and payment routes</li>
+    <li>Trace ID middleware for request tracking</li>
+    <li>Centralized error middleware with structured <code>ApiError</code> response</li>
+  </ul>
+
+  <h3>6) API Endpoint Specification Coverage</h3>
+  <p>All routes requested in the assignment have been implemented in the API.</p>
+  <table>
+    <tr><th>Module</th><th>Endpoints Implemented</th></tr>
+    <tr><td>Auth</td><td>POST /register, /login, /refresh, /logout</td></tr>
+    <tr><td>Users</td><td>GET /me, PATCH /me, PATCH /me/password, DELETE /me</td></tr>
+    <tr><td>Customers</td><td>GET/POST/PATCH/DELETE /addresses</td></tr>
+    <tr><td>Suppliers</td><td>GET/PATCH /profile, PATCH /availability, GET /orders, PATCH /orders/:orderId/decision, POST /orders/:orderId/assign-driver</td></tr>
+    <tr><td>Drivers</td><td>GET /deliveries, GET /deliveries/:deliveryId, PATCH /deliveries/:deliveryId/status, PATCH /location, PATCH /availability</td></tr>
+    <tr><td>Products</td><td>GET /, GET /:productId, POST /, PATCH/DELETE /:productId, PATCH /:productId/stock, PATCH /:productId/price</td></tr>
+    <tr><td>Depots</td><td>GET /, GET /:depotId, POST/PATCH/DELETE /:depotId, GET/PATCH /:depotId/prices</td></tr>
+    <tr><td>Orders</td><td>POST /, GET /my, GET /:orderId, PATCH /:orderId/cancel, PATCH /:orderId/confirm-delivery</td></tr>
+    <tr><td>Deliveries</td><td>GET /:deliveryId, PATCH /:deliveryId/eta, PATCH /:deliveryId/reassign, PATCH /:deliveryId/close</td></tr>
+    <tr><td>Payments</td><td>POST /intents, POST /verify, GET /:paymentId, GET /order/:orderId, POST /:paymentId/refund</td></tr>
+    <tr><td>Notifications</td><td>GET /, PATCH /:id/read, DELETE /:id</td></tr>
+    <tr><td>Admin</td><td>GET /users, GET /disputes, PATCH /disputes/:id/resolve</td></tr>
+  </table>
+
+  <h3>7) Error Handling Structure</h3>
+  <pre>{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "quantityLitres must be greater than 0",
+    "details": { "field": "quantityLitres" },
+    "traceId": "req-4f1f8cc7"
+  }
+}</pre>
+  <p>Used status codes: <code>200</code>, <code>201</code>, <code>204</code>, <code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>, <code>409</code>, <code>422</code>, <code>429</code>, <code>500</code>.</p>
+
+  <h3>8) Important Scenario Handling</h3>
+  <ul>
+    <li><strong>Order Creation:</strong> Normal = order created as pending; Exception = out-of-stock returns <code>409</code>.</li>
+    <li><strong>Driver Assignment:</strong> Normal = available driver assigned; Exception = no driver returns <code>409</code>.</li>
+    <li><strong>Delivery Completion:</strong> Invalid transition handled with <code>409</code> invalid state error.</li>
+  </ul>
+
+  <h3>9) API Testing Evidence (Request/Response Samples)</h3>
+  <p>Add your Postman screenshots under each sample while finalizing the submission document.</p>
+
+  <p><strong>Sample 1: Login</strong></p>
+  <pre>POST /api/auth/login
+{
+  "email": "customer@easyfuel.test",
+  "password": "customer123"
+}
+
+Response 200:
+{
+  "success": true,
+  "data": {
+    "user": { "id": "uuid", "name": "Customer", "email": "customer@easyfuel.test", "phone": "03111111111", "role": "customer" },
+    "accessToken": "jwt-token",
+    "refreshToken": "jwt-token"
+  }
+}</pre>
+
+  <p><strong>Sample 2: Create Order</strong></p>
+  <pre>POST /api/orders
+Authorization: Bearer &lt;accessToken&gt;
+{
+  "fuelType": "diesel",
+  "quantityLitres": 20,
+  "deliveryAddress": "House 12, Street 5, Islamabad",
+  "lat": 33.6844,
+  "lng": 73.0479,
+  "paymentMethod": "cod"
+}
+
+Response 201:
+{
+  "success": true,
+  "data": {
+    "orderId": "uuid",
+    "status": "pending",
+    "totalAmount": 7200
+  }
+}</pre>
+
+  <p><strong>Sample 3: Validation Error</strong></p>
+  <pre>POST /api/orders
+Authorization: Bearer &lt;accessToken&gt;
+{
+  "fuelType": "diesel",
+  "quantityLitres": -5,
+  "deliveryAddress": "abc"
+}
+
+Response 422:
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Number must be greater than 0",
+    "details": { "field": "quantityLitres" },
+    "traceId": "req-xxxxxxx"
+  }
+}</pre>
+
+  <h3>10) File Placement</h3>
+  <p>
+    All assignment deliverables are placed in folder:
+    <code>LabMidAWT/</code>
+  </p>
+  <p>
+    Environment variables used: <code>PORT</code>, <code>DB_URL</code>, <code>JWT_SECRET</code>,
+    <code>JWT_EXPIRES_IN_SECONDS</code>, <code>REFRESH_EXPIRES_IN_SECONDS</code>, <code>CORS_ORIGIN</code>.
+  </p>
+</body>
+</html>
