@@ -1,30 +1,67 @@
 import { Router } from "express";
-import { authenticate, schemas, validate } from "../src_middleware.js";
-import { ApiError } from "../src_utils.js";
-import { getUserByAuth, publicUser } from "../src_route_helpers.js";
+import { allowRoles, authenticate } from "../src_middleware.js";
+import { db } from "../src_store.js";
+import { ApiError } from "../helper.js";
 
 const router = Router();
 
-router.get("/me", authenticate, (req, res, next) => {
-  const user = getUserByAuth(req);
-  if (!user) return next(new ApiError(404, "NOT_FOUND", "User not found"));
-  return res.json({ success: true, data: publicUser(user) });
+const publicUser = (user) => {
+  const { password, ...rest } = user;
+  return rest;
+};
+
+router.get("/", authenticate, allowRoles("admin"), async (_req, res, next) => {
+  try {
+    const users = await db.users.find().lean();
+    res.json({ success: true, data: users.map(publicUser) });
+  } catch (err) {
+    next(err);
+  }
 });
 
-router.patch("/me", authenticate, validate(schemas.updateMe), (req, res, next) => {
-  const user = getUserByAuth(req);
-  if (!user) return next(new ApiError(404, "NOT_FOUND", "User not found"));
-  Object.assign(user, { name: req.body?.name ?? user.name, phone: req.body?.phone ?? user.phone });
-  return res.json({ success: true, data: publicUser(user) });
+router.get("/me", authenticate, async (req, res, next) => {
+  try {
+    const user = await db.users.findOne({ id: req.auth.sub });
+    if (!user) return next(new ApiError(404, "NOT_FOUND", "User not found"));
+    return res.json({ success: true, data: publicUser(user.toObject()) });
+  } catch (err) {
+    return next(err);
+  }
 });
 
-router.patch("/me/password", authenticate, validate(schemas.updatePassword), (req, res, next) => {
-  const user = getUserByAuth(req);
-  if (!user) return next(new ApiError(404, "NOT_FOUND", "User not found"));
-  user.password = req.body.newPassword;
-  return res.json({ success: true, data: { message: "Password updated" } });
+router.patch("/me", authenticate, async (req, res, next) => {
+  try {
+    const user = await db.users
+      .findOneAndUpdate(
+        { id: req.auth.sub },
+        { $set: { ...(req.body?.name ? { name: req.body.name } : {}), ...(req.body?.phone ? { phone: req.body.phone } : {}) } },
+        { new: true },
+      )
+      .lean();
+    if (!user) return next(new ApiError(404, "NOT_FOUND", "User not found"));
+    return res.json({ success: true, data: publicUser(user) });
+  } catch (err) {
+    return next(err);
+  }
 });
 
-router.delete("/me", authenticate, (_req, res) => res.status(204).send());
+router.patch("/me/password", authenticate, async (req, res, next) => {
+  try {
+    const updated = await db.users.updateOne({ id: req.auth.sub }, { $set: { password: req.body.newPassword } });
+    if (!updated.matchedCount) return next(new ApiError(404, "NOT_FOUND", "User not found"));
+    return res.json({ success: true, data: { message: "Password updated" } });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete("/me", authenticate, async (req, res, next) => {
+  try {
+    await db.users.deleteOne({ id: req.auth.sub });
+    return res.status(204).send();
+  } catch (err) {
+    return next(err);
+  }
+});
 
 export default router;

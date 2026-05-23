@@ -26,21 +26,6 @@ export class ApiError extends Error {
 
 export const makeId = () => crypto.randomUUID();
 
-export const sanitizeValue = (value) => {
-  if (typeof value === "string") {
-    return value.trim().replace(/[<>]/g, "");
-  }
-  if (Array.isArray(value)) {
-    return value.map(sanitizeValue);
-  }
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, sanitizeValue(v)]),
-    );
-  }
-  return value;
-};
-
 export const signJwt = (payload, expiresInSeconds = config.jwtExpiresInSeconds) => {
   const header = { alg: "HS256", typ: "JWT" };
   const now = Math.floor(Date.now() / 1000);

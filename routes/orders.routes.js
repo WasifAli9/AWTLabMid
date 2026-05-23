@@ -1,55 +1,87 @@
 import { Router } from "express";
-import { allowRoles, authenticate, schemas, validate } from "../src_middleware.js";
+import { allowRoles, authenticate } from "../src_middleware.js";
 import { db } from "../src_store.js";
-import { ApiError, makeId } from "../src_utils.js";
+import { ApiError, makeId } from "../helper.js";
 
 const router = Router();
 
-router.post("/", authenticate, allowRoles("customer"), validate(schemas.createOrder), (req, res, next) => {
-  const matching = db.products.find((p) => p.fuelType === req.body.fuelType && p.stock >= req.body.quantityLitres);
-  if (!matching) return next(new ApiError(409, "OUT_OF_STOCK", "Requested fuel quantity is not available"));
-
-  const order = {
-    id: makeId(),
-    customerId: req.auth.sub,
-    supplierId: matching.supplierId,
-    fuelType: req.body.fuelType,
-    quantityLitres: req.body.quantityLitres,
-    deliveryAddress: req.body.deliveryAddress,
-    status: "pending",
-    totalAmount: matching.pricePerLitre * req.body.quantityLitres,
-  };
-  db.orders.push(order);
-  matching.stock -= req.body.quantityLitres;
-  res.status(201).json({ success: true, data: { orderId: order.id, status: order.status, totalAmount: order.totalAmount } });
-});
-
-router.get("/my", authenticate, (req, res) =>
-  res.json({ success: true, data: db.orders.filter((o) => o.customerId === req.auth.sub || o.supplierId === req.auth.sub) }),
-);
-
-router.get("/:orderId", authenticate, (req, res, next) => {
-  const order = db.orders.find((o) => o.id === req.params.orderId);
-  if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
-  return res.json({ success: true, data: order });
-});
-
-router.patch("/:orderId/cancel", authenticate, (req, res, next) => {
-  const order = db.orders.find((o) => o.id === req.params.orderId);
-  if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
-  if (["delivered", "cancelled"].includes(order.status)) {
-    return next(new ApiError(409, "INVALID_STATE", "Order cannot be cancelled in current state"));
+router.get("/", authenticate, allowRoles("admin"), async (_req, res, next) => {
+  try {
+    const orders = await db.orders.find().lean();
+    res.json({ success: true, data: orders });
+  } catch (err) {
+    next(err);
   }
-  order.status = "cancelled";
-  return res.json({ success: true, data: order });
 });
 
-router.patch("/:orderId/confirm-delivery", authenticate, (req, res, next) => {
-  const order = db.orders.find((o) => o.id === req.params.orderId);
-  if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
-  if (order.status !== "in_transit") return next(new ApiError(409, "INVALID_STATE", "Only in_transit orders can be confirmed"));
-  order.status = "delivered";
-  return res.json({ success: true, data: order });
+router.post("/", authenticate, allowRoles("customer", "admin"), async (req, res, next) => {
+  try {
+    const matching = await db.products
+      .findOne({ fuelType: req.body.fuelType, stock: { $gte: req.body.quantityLitres } })
+      .lean();
+    if (!matching) return next(new ApiError(409, "OUT_OF_STOCK", "Requested fuel quantity is not available"));
+
+    const order = {
+      id: makeId(),
+      customerId: req.auth.sub,
+      supplierId: matching.supplierId,
+      fuelType: req.body.fuelType,
+      quantityLitres: req.body.quantityLitres,
+      deliveryAddress: req.body.deliveryAddress,
+      status: "pending",
+      totalAmount: matching.pricePerLitre * req.body.quantityLitres,
+    };
+    await db.orders.create(order);
+    await db.products.updateOne({ id: matching.id }, { $inc: { stock: -req.body.quantityLitres } });
+    res.status(201).json({ success: true, data: { orderId: order.id, status: order.status, totalAmount: order.totalAmount } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/my", authenticate, async (req, res, next) => {
+  try {
+    const orders = await db.orders.find({ $or: [{ customerId: req.auth.sub }, { supplierId: req.auth.sub }] }).lean();
+    res.json({ success: true, data: orders });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/:orderId", authenticate, async (req, res, next) => {
+  try {
+    const order = await db.orders.findOne({ id: req.params.orderId }).lean();
+    if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
+    return res.json({ success: true, data: order });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/:orderId/cancel", authenticate, async (req, res, next) => {
+  try {
+    const order = await db.orders.findOne({ id: req.params.orderId }).lean();
+    if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
+    if (["delivered", "cancelled"].includes(order.status)) {
+      return next(new ApiError(409, "INVALID_STATE", "Order cannot be cancelled in current state"));
+    }
+    const updated = await db.orders.findOneAndUpdate({ id: req.params.orderId }, { $set: { status: "cancelled" } }, { new: true }).lean();
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/:orderId/confirm-delivery", authenticate, async (req, res, next) => {
+  try {
+    const order = await db.orders.findOne({ id: req.params.orderId }).lean();
+    if (!order) return next(new ApiError(404, "NOT_FOUND", "Order not found"));
+    if (order.status !== "in_transit") return next(new ApiError(409, "INVALID_STATE", "Only in_transit orders can be confirmed"));
+    const updated = await db.orders.findOneAndUpdate({ id: req.params.orderId }, { $set: { status: "delivered" } }, { new: true }).lean();
+    return res.json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;

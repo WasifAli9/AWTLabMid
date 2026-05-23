@@ -1,26 +1,54 @@
 import { Router } from "express";
-import { allowRoles, authenticate, schemas, validate } from "../src_middleware.js";
+import { allowRoles, authenticate } from "../src_middleware.js";
 import { db } from "../src_store.js";
-import { ApiError } from "../src_utils.js";
+import { ApiError } from "../helper.js";
 
 const router = Router();
 
-router.get("/:deliveryId", authenticate, (req, res, next) => {
-  const delivery = db.deliveries.find((d) => d.id === req.params.deliveryId);
-  if (!delivery) return next(new ApiError(404, "NOT_FOUND", "Delivery not found"));
-  return res.json({ success: true, data: delivery });
+router.get("/", authenticate, allowRoles("admin"), async (_req, res, next) => {
+  try {
+    const deliveries = await db.deliveries.find().lean();
+    res.json({ success: true, data: deliveries });
+  } catch (err) {
+    next(err);
+  }
 });
 
-router.patch("/:deliveryId/eta", authenticate, allowRoles("supplier", "admin"), validate(schemas.deliveryEta), (req, res) =>
-  res.json({ success: true, data: { deliveryId: req.params.deliveryId, etaMinutes: req.body.etaMinutes } }),
-);
+router.get("/:deliveryId", authenticate, async (req, res, next) => {
+  try {
+    const delivery = await db.deliveries.findOne({ id: req.params.deliveryId }).lean();
+    if (!delivery) return next(new ApiError(404, "NOT_FOUND", "Delivery not found"));
+    return res.json({ success: true, data: delivery });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.patch("/:deliveryId/reassign", authenticate, allowRoles("supplier", "admin"), validate(schemas.deliveryReassign), (req, res) =>
-  res.json({ success: true, data: { deliveryId: req.params.deliveryId, newDriverId: req.body.driverId } }),
-);
+router.patch("/:deliveryId/eta", authenticate, async (req, res, next) => {
+  try {
+    await db.deliveries.updateOne({ id: req.params.deliveryId }, { $set: { etaMinutes: req.body.etaMinutes } });
+    res.json({ success: true, data: { deliveryId: req.params.deliveryId, etaMinutes: req.body.etaMinutes } });
+  } catch (err) {
+    next(err);
+  }
+});
 
-router.patch("/:deliveryId/close", authenticate, allowRoles("supplier", "admin"), (req, res) =>
-  res.json({ success: true, data: { deliveryId: req.params.deliveryId, status: "closed" } }),
-);
+router.patch("/:deliveryId/reassign", authenticate, allowRoles("admin"), async (req, res, next) => {
+  try {
+    await db.deliveries.updateOne({ id: req.params.deliveryId }, { $set: { driverId: req.body.driverId } });
+    res.json({ success: true, data: { deliveryId: req.params.deliveryId, newDriverId: req.body.driverId } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/:deliveryId/close", authenticate, allowRoles("driver", "admin"), async (req, res, next) => {
+  try {
+    await db.deliveries.updateOne({ id: req.params.deliveryId }, { $set: { status: "closed" } });
+    res.json({ success: true, data: { deliveryId: req.params.deliveryId, status: "closed" } });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;

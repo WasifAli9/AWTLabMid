@@ -1,66 +1,131 @@
-# LabMidAWT - Easy Fuel REST API Specification
+# Easy Fuel — MERN Stack Application
 
-This folder contains a complete REST API implementation for Assignment 2 (Advanced Web Technology), focused on backend API specification only.
+**Easy Fuel** is an on-demand fuel delivery platform. Customers order fuel online, suppliers manage inventory and depots, drivers complete deliveries, and admins monitor the platform.
 
-## Implemented Requirements
+## Scope Statement
 
-- Modular Express structure (`app.js`, `server.js`, `routes/`, `models/`, config/middleware/utils/store modules)
-- `dotenv` environment configuration
-- Proper HTTP status codes (`200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `500`)
-- Authentication + Authorization:
-  - JWT Bearer token auth
-  - Refresh token support
-  - Role authorization (`customer`, `supplier`, `driver`, `admin`)
-- Required middleware:
-  - `express.json()`
-  - CORS
-  - request trace id
-  - request logging
-  - sanitization
-  - validation (Zod)
-  - rate limiting (auth + payment)
-  - centralized error handling
-- Model/schema definitions with relationship-style references:
-  - `users.id` referenced by `orders.customerId`, `orders.supplierId`
-  - `orders.id` referenced by `deliveries.orderId` and `payments.orderId`
-- Complete route prefixes and module endpoints from assignment:
-  - `/api/auth`
-  - `/api/users`
-  - `/api/customers`
-  - `/api/suppliers`
-  - `/api/drivers`
-  - `/api/products`
-  - `/api/depots`
-  - `/api/orders`
-  - `/api/deliveries`
-  - `/api/payments`
-  - `/api/notifications`
-  - `/api/admin`
+| Item | Description |
+|------|-------------|
+| **Business name** | Easy Fuel |
+| **Purpose** | Online fuel ordering with real-time order and delivery tracking |
+| **Actors** | Customer, Supplier, Driver, Admin |
 
-## Run
+### Services by actor
 
-1. Open terminal in `LabMidAWT`.
-2. Install dependencies:
-   - `npm install`
-3. Copy env:
-   - `copy .env.example .env`
-4. Start server:
-   - `npm run dev`
+- **Customer:** Browse catalog, place orders, view/cancel orders, manage delivery addresses
+- **Supplier:** CRUD products and depots, accept/reject orders, assign drivers
+- **Driver:** View assigned deliveries, update status and availability
+- **Admin:** View all users, orders, and deliveries
 
-Server runs on `http://localhost:5050` by default.
+## Tech Stack
 
-### Environment Variables
+| Layer | Technology |
+|-------|------------|
+| **M**ongoDB | Database via Mongoose (`src_store.js`) |
+| **E**xpress | REST API (`app.js`, `routes/`) |
+| **R**eact | Vite SPA (`client/`) — components, props, state, fetch API |
+| **N**ode.js | Server (`server.js`) |
 
-- `PORT`
-- `DB_URL` (currently defaults to in-memory mode for this assignment)
-- `JWT_SECRET`
-- `JWT_EXPIRES_IN_SECONDS`
-- `REFRESH_EXPIRES_IN_SECONDS`
-- `CORS_ORIGIN`
+## Project Structure
+
+```
+LabMidAWT/
+├── app.js, server.js          # Express app & startup
+├── routes/                    # REST route modules
+├── src_store.js               # Mongoose models & seed
+├── src_middleware.js          # Auth, roles, errors
+├── helper.js                  # JWT, ApiError
+├── client/                    # React SPA (Vite)
+│   └── src/
+│       ├── api/               # fetch wrappers
+│       ├── components/        # Reusable UI
+│       ├── context/           # AuthContext
+│       └── pages/             # Role dashboards
+├── EasyFuel_MERN_Report.html  # Full submission report (Word-compatible)
+├── report_assets/             # UI screenshots for report
+└── Assignment2_Report.html    # Earlier API report
+```
+
+## Run Locally
+
+### Prerequisites
+
+- Node.js 18+
+- MongoDB running on `127.0.0.1:27017`
+
+### 1. Backend API
+
+```bash
+npm install
+copy .env.example .env
+npm run dev
+```
+
+API: `http://localhost:5050`
+
+### 2. React Client
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+SPA: `http://localhost:5173`
+
+### 3. Both together (from project root)
+
+```bash
+npm run dev:all
+```
+
+## Environment Variables
+
+| Variable | Example |
+|----------|---------|
+| `PORT` | `5050` |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/labmidawt` |
+| `JWT_SECRET` | your secret |
+| `CORS_ORIGIN` | `http://localhost:5173` |
+
+Client (`client/.env`):
+
+```
+VITE_API_URL=http://localhost:5050/api
+```
 
 ## Test Credentials (seeded)
 
-- Admin: `admin@easyfuel.test` / `admin123`
-- Customer: `customer@easyfuel.test` / `customer123`
-- Supplier: `supplier@easyfuel.test` / `supplier123`
-- Driver: `driver@easyfuel.test` / `driver123`
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@easyfuel.test | admin123 |
+| Customer | customer@easyfuel.test | customer123 |
+| Supplier | supplier@easyfuel.test | supplier123 |
+| Driver | driver@easyfuel.test | driver123 |
+
+## API Endpoints
+
+| Prefix | Description |
+|--------|-------------|
+| `/api/auth` | Register, login, refresh, logout |
+| `/api/users` | Profile (`/me`), admin user list |
+| `/api/customers` | Addresses |
+| `/api/suppliers` | Profile, orders, assign driver |
+| `/api/drivers` | Deliveries, availability |
+| `/api/products` | Product CRUD |
+| `/api/depots` | Depot CRUD |
+| `/api/orders` | Create order, my orders, admin list |
+| `/api/deliveries` | Admin delivery list |
+
+## React Frontend Highlights
+
+- **Components:** `Navbar`, `ProductList`, `OrderForm`, `DataTable`, `StatusBadge`, `ProtectedRoute`
+- **Props:** e.g. `ProductList` receives `products`, `onEdit`, `onDelete`, `canManage`
+- **State:** form inputs, lists, loading/error in page components
+- **fetch API:** `client/src/api/http.js` and resource modules
+- **Auth:** JWT in `localStorage`, `AuthContext`, role-based routes
+
+## Group
+
+- Wasif Ali (FA23-BSE-100)
+- Sufian Siddique (FA23-BSE-090)

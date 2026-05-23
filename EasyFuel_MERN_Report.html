@@ -1,0 +1,536 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:w="urn:schemas-microsoft-com:office:word"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta charset="UTF-8">
+<meta name="ProgId" content="Word.Document">
+<meta name="Generator" content="Microsoft Word">
+<title>Easy Fuel — MERN Stack Project Report</title>
+<!--[if gte mso 9]>
+<xml>
+<w:WordDocument>
+<w:View>Print</w:View>
+<w:Zoom>100</w:Zoom>
+</w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+@page Section1 {
+  size: 21cm 29.7cm;
+  margin: 2cm 2cm 2cm 2cm;
+}
+div.WordSection1 { page: Section1; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11pt;
+  color: #111111;
+  line-height: 1.45;
+}
+h1 { font-size: 22pt; color: #0f172a; border-bottom: 2px solid #2563eb; padding-bottom: 6pt; }
+h2 { font-size: 16pt; color: #1e3a8a; margin-top: 18pt; }
+h3 { font-size: 13pt; color: #334155; margin-top: 14pt; }
+p { margin: 6pt 0; }
+a { color: #2563eb; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10pt 0 14pt 0;
+  font-size: 10pt;
+}
+th, td {
+  border: 1px solid #94a3b8;
+  padding: 6pt 8pt;
+  vertical-align: top;
+}
+th { background: #e2e8f0; font-weight: bold; }
+.small { font-size: 9pt; color: #64748b; font-style: italic; }
+.cover-box {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 14pt;
+  margin: 12pt 0;
+}
+.screenshot {
+  border: 1px solid #94a3b8;
+  padding: 8pt;
+  margin: 10pt 0;
+  text-align: center;
+  background: #f8fafc;
+}
+.screenshot img {
+  max-width: 100%;
+  height: auto;
+}
+.placeholder {
+  min-height: 180px;
+  display: block;
+  padding: 40pt;
+  color: #64748b;
+  font-style: italic;
+  border: 2px dashed #cbd5e1;
+  background: #fff;
+}
+ul { margin: 6pt 0 6pt 18pt; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f5f9; padding: 1pt 4pt; }
+pre {
+  font-family: Consolas, monospace;
+  font-size: 9pt;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 10pt;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="WordSection1">
+
+<h1>Easy Fuel — MERN Stack Web Application</h1>
+<p class="small">Advanced Web Technology — Project Documentation</p>
+
+<div class="cover-box">
+<p><strong>Course:</strong> Advanced Web Technology (AWT)</p>
+<p><strong>Project Title:</strong> Easy Fuel — On-Demand Fuel Delivery Platform</p>
+<p><strong>Group Member 1:</strong> Wasif Ali (FA23-BSE-100)</p>
+<p><strong>Group Member 2:</strong> Sufian Siddique (FA23-BSE-090)</p>
+<p><strong>Technology Stack:</strong> MongoDB, Express.js, React (Vite SPA), Node.js</p>
+<p><strong>GitHub Repository:</strong> <a href="https://github.com/WasifAli9/AWTLabMid">https://github.com/WasifAli9/AWTLabMid</a></p>
+<p><strong>API Base URL:</strong> http://localhost:5050/api</p>
+<p><strong>Frontend URL:</strong> http://localhost:5173</p>
+</div>
+
+<!-- ===================== 1. INTRODUCTION ===================== -->
+<h2>1. Project Introduction</h2>
+
+<p>
+<strong>Easy Fuel</strong> is a full-stack MERN web application for on-demand fuel delivery.
+The platform connects four types of users — customers, fuel suppliers, delivery drivers, and
+platform administrators — through a single-page React application backed by a RESTful Express API
+and a MongoDB database managed with Mongoose schemas.
+</p>
+
+<p>
+Customers browse available fuel products, place orders with a delivery address, and track order status.
+Suppliers manage product inventory and depot locations, review incoming orders, and assign drivers.
+Drivers view assigned deliveries and update delivery progress in real time. Administrators monitor
+all users, orders, and deliveries across the system.
+</p>
+
+<p>
+The front-end is built as a <strong>Single Page Application (SPA)</strong> using React with Vite,
+demonstrating component-based architecture, props, local state, React Context for authentication,
+and the native <strong>fetch API</strong> for all server communication. The back-end implements
+business logic such as stock validation on order placement, role-based authorization, and automatic
+driver assignment when a supplier accepts an order.
+</p>
+
+<p><strong>Key deliverables of this project:</strong></p>
+<ul>
+  <li>Interactive React SPA with role-specific dashboards</li>
+  <li>REST API with JWT authentication and authorization</li>
+  <li>MongoDB persistence with Mongoose schema definitions</li>
+  <li>Multi-actor system (customer, supplier, driver, admin)</li>
+  <li>Complete CRUD operations on core business entities</li>
+</ul>
+
+<!-- ===================== 2. SCOPE ===================== -->
+<h2>2. Scope Statement</h2>
+
+<h3>2.1 Business Name and Purpose</h3>
+<table>
+  <tr><th style="width:28%">Item</th><th>Description</th></tr>
+  <tr><td>Business Name</td><td>Easy Fuel</td></tr>
+  <tr><td>Purpose</td><td>Provide online fuel ordering with delivery tracking for residential, commercial, and fleet customers.</td></tr>
+  <tr><td>Problem Area</td><td>On-demand fuel marketplace / logistics (similar to food delivery, applied to fuel supply).</td></tr>
+</table>
+
+<h3>2.2 Actors and Services</h3>
+<table>
+  <tr><th>Actor</th><th>Services Offered</th></tr>
+  <tr>
+    <td><strong>Customer</strong></td>
+    <td>Register/login; browse fuel catalog; place orders; view and cancel orders; manage saved delivery addresses.</td>
+  </tr>
+  <tr>
+    <td><strong>Supplier</strong></td>
+    <td>Manage products (CRUD); manage depots and pricing (CRUD); view incoming orders; accept/reject orders; assign available driver to accepted orders.</td>
+  </tr>
+  <tr>
+    <td><strong>Driver</strong></td>
+    <td>View assigned deliveries; update delivery status (assigned → in_transit → delivered); toggle availability for new assignments.</td>
+  </tr>
+  <tr>
+    <td><strong>Admin</strong></td>
+    <td>View all registered users; monitor all orders and deliveries platform-wide (oversight dashboard).</td>
+  </tr>
+</table>
+
+<h3>2.3 Functional Scope (Implemented)</h3>
+<table>
+  <tr><th>#</th><th>Functionality</th><th>Layer</th></tr>
+  <tr><td>1</td><td>User registration with role selection (customer, supplier, driver)</td><td>API + React</td></tr>
+  <tr><td>2</td><td>JWT login, refresh token, logout</td><td>API + React</td></tr>
+  <tr><td>3</td><td>Role-protected routes and API authorization</td><td>API + React</td></tr>
+  <tr><td>4</td><td>Product catalog and order placement with stock check</td><td>API + React</td></tr>
+  <tr><td>5</td><td>Supplier product and depot CRUD</td><td>API + React</td></tr>
+  <tr><td>6</td><td>Order workflow: pending → accepted → assigned → delivered</td><td>API + React</td></tr>
+  <tr><td>7</td><td>Driver delivery status updates</td><td>API + React</td></tr>
+  <tr><td>8</td><td>Admin read-only monitoring dashboards</td><td>React</td></tr>
+</table>
+
+<h3>2.4 Out of Scope (Future Work)</h3>
+<ul>
+  <li>Online payment gateway integration (payment schema exists but UI not exposed)</li>
+  <li>Push notifications (notification schema seeded only)</li>
+  <li>Real-time GPS map tracking</li>
+  <li>Mobile native applications</li>
+</ul>
+
+<!-- ===================== 3. REST DESIGN ===================== -->
+<h2>3. REST API Design</h2>
+
+<h3>3.1 Design Principles</h3>
+<ul>
+  <li><strong>Resource-oriented URLs</strong> — nouns represent entities (<code>/api/products</code>, <code>/api/orders</code>).</li>
+  <li><strong>HTTP verbs</strong> — GET (read), POST (create), PATCH (update), DELETE (remove).</li>
+  <li><strong>JSON</strong> — request and response bodies use <code>application/json</code>.</li>
+  <li><strong>Status codes</strong> — 200 OK, 201 Created, 204 No Content, 400/401/403/404/409/500 as appropriate.</li>
+  <li><strong>Authentication</strong> — protected routes require <code>Authorization: Bearer &lt;JWT&gt;</code>.</li>
+  <li><strong>Authorization</strong> — <code>allowRoles()</code> middleware restricts actions by user role.</li>
+  <li><strong>Consistent response shape</strong> — <code>{ success: true, data: ... }</code> or <code>{ success: false, error: { code, message } }</code>.</li>
+</ul>
+
+<h3>3.2 API Module Overview</h3>
+<table>
+  <tr><th>Module</th><th>Base Path</th><th>Description</th></tr>
+  <tr><td>Authentication</td><td>/api/auth</td><td>Register, login, refresh, logout</td></tr>
+  <tr><td>Users</td><td>/api/users</td><td>Profile management; admin user list</td></tr>
+  <tr><td>Customers</td><td>/api/customers</td><td>Delivery addresses</td></tr>
+  <tr><td>Suppliers</td><td>/api/suppliers</td><td>Profile, orders, driver assignment</td></tr>
+  <tr><td>Drivers</td><td>/api/drivers</td><td>Deliveries, availability, location</td></tr>
+  <tr><td>Products</td><td>/api/products</td><td>Fuel product CRUD</td></tr>
+  <tr><td>Depots</td><td>/api/depots</td><td>Depot and pricing CRUD</td></tr>
+  <tr><td>Orders</td><td>/api/orders</td><td>Create, list, cancel, confirm delivery</td></tr>
+  <tr><td>Deliveries</td><td>/api/deliveries</td><td>Delivery tracking (admin/driver)</td></tr>
+</table>
+
+<h3>3.3 Endpoint Specification</h3>
+
+<p><strong>Authentication — /api/auth</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+  <tr><td>POST</td><td>/register</td><td>Public</td><td>Register new user (name, email, phone, password, role)</td></tr>
+  <tr><td>POST</td><td>/login</td><td>Public</td><td>Login; returns accessToken, refreshToken, user</td></tr>
+  <tr><td>POST</td><td>/refresh</td><td>Public</td><td>Issue new tokens using refreshToken</td></tr>
+  <tr><td>POST</td><td>/logout</td><td>Bearer</td><td>Invalidate refresh sessions</td></tr>
+</table>
+
+<p><strong>Users — /api/users</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/</td><td>admin</td><td>List all users</td></tr>
+  <tr><td>GET</td><td>/me</td><td>Any authenticated</td><td>Current user profile</td></tr>
+  <tr><td>PATCH</td><td>/me</td><td>Any authenticated</td><td>Update name/phone</td></tr>
+  <tr><td>PATCH</td><td>/me/password</td><td>Any authenticated</td><td>Change password</td></tr>
+  <tr><td>DELETE</td><td>/me</td><td>Any authenticated</td><td>Delete own account</td></tr>
+</table>
+
+<p><strong>Customers — /api/customers</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/addresses</td><td>customer</td><td>List saved addresses</td></tr>
+  <tr><td>POST</td><td>/addresses</td><td>customer</td><td>Add address</td></tr>
+  <tr><td>PATCH</td><td>/addresses</td><td>customer</td><td>Update addresses</td></tr>
+  <tr><td>DELETE</td><td>/addresses</td><td>customer</td><td>Clear addresses</td></tr>
+</table>
+
+<p><strong>Suppliers — /api/suppliers</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/profile</td><td>supplier</td><td>Get supplier profile</td></tr>
+  <tr><td>PATCH</td><td>/profile</td><td>supplier</td><td>Update business profile</td></tr>
+  <tr><td>PATCH</td><td>/availability</td><td>supplier</td><td>Toggle availability</td></tr>
+  <tr><td>GET</td><td>/orders</td><td>supplier, admin</td><td>Incoming orders for supplier</td></tr>
+  <tr><td>PATCH</td><td>/orders/:orderId/decision</td><td>supplier</td><td>Accept or reject order</td></tr>
+  <tr><td>POST</td><td>/orders/:orderId/assign-driver</td><td>supplier</td><td>Assign available driver; creates delivery</td></tr>
+</table>
+
+<p><strong>Drivers — /api/drivers</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/deliveries</td><td>driver, admin</td><td>List driver's deliveries</td></tr>
+  <tr><td>GET</td><td>/deliveries/:deliveryId</td><td>driver</td><td>Single delivery detail</td></tr>
+  <tr><td>PATCH</td><td>/deliveries/:deliveryId/status</td><td>driver, admin</td><td>Update delivery status</td></tr>
+  <tr><td>PATCH</td><td>/location</td><td>driver</td><td>Update driver location</td></tr>
+  <tr><td>PATCH</td><td>/availability</td><td>driver</td><td>Toggle driver availability</td></tr>
+</table>
+
+<p><strong>Products — /api/products</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/</td><td>authenticated</td><td>List all products</td></tr>
+  <tr><td>GET</td><td>/:productId</td><td>authenticated</td><td>Get product by ID</td></tr>
+  <tr><td>POST</td><td>/</td><td>supplier, admin</td><td>Create product</td></tr>
+  <tr><td>PATCH</td><td>/:productId</td><td>supplier, admin</td><td>Update product</td></tr>
+  <tr><td>DELETE</td><td>/:productId</td><td>supplier, admin</td><td>Delete product</td></tr>
+  <tr><td>PATCH</td><td>/:productId/stock</td><td>supplier</td><td>Update stock level</td></tr>
+  <tr><td>PATCH</td><td>/:productId/price</td><td>supplier</td><td>Update price per litre</td></tr>
+</table>
+
+<p><strong>Depots — /api/depots</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/</td><td>authenticated</td><td>List depots</td></tr>
+  <tr><td>POST</td><td>/</td><td>supplier, admin</td><td>Create depot</td></tr>
+  <tr><td>GET</td><td>/:depotId</td><td>authenticated</td><td>Get depot</td></tr>
+  <tr><td>PATCH</td><td>/:depotId</td><td>supplier, admin</td><td>Update depot</td></tr>
+  <tr><td>DELETE</td><td>/:depotId</td><td>supplier, admin</td><td>Delete depot</td></tr>
+  <tr><td>GET/PATCH</td><td>/:depotId/prices</td><td>supplier</td><td>Get/update fuel prices</td></tr>
+</table>
+
+<p><strong>Orders — /api/orders</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/</td><td>admin</td><td>List all orders</td></tr>
+  <tr><td>POST</td><td>/</td><td>customer, admin</td><td>Place order (validates stock; deducts inventory)</td></tr>
+  <tr><td>GET</td><td>/my</td><td>authenticated</td><td>Orders for current customer/supplier</td></tr>
+  <tr><td>GET</td><td>/:orderId</td><td>authenticated</td><td>Order detail</td></tr>
+  <tr><td>PATCH</td><td>/:orderId/cancel</td><td>customer</td><td>Cancel order</td></tr>
+  <tr><td>PATCH</td><td>/:orderId/confirm-delivery</td><td>customer</td><td>Confirm delivery received</td></tr>
+</table>
+
+<p><strong>Deliveries — /api/deliveries</strong></p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Roles</th><th>Description</th></tr>
+  <tr><td>GET</td><td>/</td><td>admin</td><td>List all deliveries</td></tr>
+  <tr><td>GET</td><td>/:deliveryId</td><td>authenticated</td><td>Delivery detail</td></tr>
+  <tr><td>PATCH</td><td>/:deliveryId/eta</td><td>driver, admin</td><td>Update ETA minutes</td></tr>
+  <tr><td>PATCH</td><td>/:deliveryId/reassign</td><td>admin</td><td>Reassign driver</td></tr>
+  <tr><td>PATCH</td><td>/:deliveryId/close</td><td>driver, admin</td><td>Close delivery</td></tr>
+</table>
+
+<h3>3.4 Sample Request — Place Order</h3>
+<pre>POST /api/orders
+Authorization: Bearer &lt;access_token&gt;
+Content-Type: application/json
+
+{
+  "fuelType": "diesel",
+  "quantityLitres": 20,
+  "deliveryAddress": "House 12, Street 5, Islamabad"
+}
+
+Response 201:
+{
+  "success": true,
+  "data": {
+    "orderId": "uuid",
+    "status": "pending",
+    "totalAmount": 7200
+  }
+}</pre>
+
+<!-- ===================== 4. DATA DESIGN ===================== -->
+<h2>4. Data Design (MongoDB / Mongoose)</h2>
+
+<h3>4.1 Database</h3>
+<p>
+Database name: <code>labmidawt</code> (from MONGO_URI).
+Schemas are defined in <code>src_store.js</code> using Mongoose.
+Each document uses a custom string <code>id</code> field (UUID) in addition to MongoDB <code>_id</code>.
+Relationships are implemented via string references (e.g. <code>orders.customerId</code> → <code>users.id</code>).
+</p>
+
+<h3>4.2 Entity Definitions</h3>
+<table>
+  <tr><th>Collection</th><th>Key Fields</th><th>Description</th></tr>
+  <tr><td>users</td><td>id, name, email, phone, role, password</td><td>All system accounts (customer, supplier, driver, admin)</td></tr>
+  <tr><td>authSessions</td><td>id, userId, refreshToken</td><td>JWT refresh token sessions</td></tr>
+  <tr><td>customerProfiles</td><td>userId, addresses[], favoriteSupplierIds[]</td><td>Customer-specific data</td></tr>
+  <tr><td>supplierProfiles</td><td>userId, businessName, available</td><td>Supplier business profile</td></tr>
+  <tr><td>driverProfiles</td><td>userId, available, location, completedTrips</td><td>Driver status and location</td></tr>
+  <tr><td>products</td><td>id, supplierId, fuelType, stock, pricePerLitre</td><td>Fuel inventory per supplier</td></tr>
+  <tr><td>depots</td><td>id, supplierId, name, serviceArea, prices{diesel,petrol,super}</td><td>Physical depot and regional pricing</td></tr>
+  <tr><td>orders</td><td>id, customerId, supplierId, fuelType, quantityLitres, deliveryAddress, status, totalAmount</td><td>Fuel purchase orders</td></tr>
+  <tr><td>deliveries</td><td>id, orderId, driverId, status, etaMinutes, incident</td><td>Delivery assignments linked to orders</td></tr>
+  <tr><td>payments</td><td>id, orderId, status, amount</td><td>Payment records (schema ready)</td></tr>
+  <tr><td>notifications</td><td>id, userId, message, read</td><td>User notifications (schema ready)</td></tr>
+</table>
+
+<h3>4.3 Relationships</h3>
+<table>
+  <tr><th>From</th><th>Field</th><th>To</th><th>Cardinality</th></tr>
+  <tr><td>orders</td><td>customerId</td><td>users (customer)</td><td>N : 1</td></tr>
+  <tr><td>orders</td><td>supplierId</td><td>users (supplier)</td><td>N : 1</td></tr>
+  <tr><td>products</td><td>supplierId</td><td>users (supplier)</td><td>N : 1</td></tr>
+  <tr><td>depots</td><td>supplierId</td><td>users (supplier)</td><td>N : 1</td></tr>
+  <tr><td>deliveries</td><td>orderId</td><td>orders</td><td>1 : 1 (typical)</td></tr>
+  <tr><td>deliveries</td><td>driverId</td><td>users (driver)</td><td>N : 1</td></tr>
+  <tr><td>payments</td><td>orderId</td><td>orders</td><td>1 : 1</td></tr>
+  <tr><td>customerProfiles</td><td>userId</td><td>users</td><td>1 : 1</td></tr>
+</table>
+
+<h3>4.4 Order Status Flow</h3>
+<pre>pending → accepted → assigned → in_transit → delivered
+         ↘ cancelled (customer or supplier reject)</pre>
+
+<h3>4.5 Delivery Status Values</h3>
+<p><code>assigned</code> → <code>in_transit</code> → <code>delivered</code> → <code>closed</code></p>
+
+<h3>4.6 Seeded Test Data</h3>
+<table>
+  <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+  <tr><td>Admin</td><td>admin@easyfuel.test</td><td>admin123</td></tr>
+  <tr><td>Customer</td><td>customer@easyfuel.test</td><td>customer123</td></tr>
+  <tr><td>Supplier</td><td>supplier@easyfuel.test</td><td>supplier123</td></tr>
+  <tr><td>Driver</td><td>driver@easyfuel.test</td><td>driver123</td></tr>
+</table>
+
+<!-- ===================== 5. FRONTEND ===================== -->
+<h2>5. React Frontend Design</h2>
+
+<h3>5.1 SPA Structure</h3>
+<table>
+  <tr><th>Folder / File</th><th>Purpose</th></tr>
+  <tr><td>client/src/api/</td><td>fetch API wrappers (http.js, auth.js, orders.js, …)</td></tr>
+  <tr><td>client/src/context/AuthContext.jsx</td><td>Global auth state (user, token, login/logout)</td></tr>
+  <tr><td>client/src/components/</td><td>Reusable UI: Navbar, ProductList, OrderForm, DataTable, ProtectedRoute</td></tr>
+  <tr><td>client/src/pages/</td><td>Role-specific page components</td></tr>
+  <tr><td>client/src/App.jsx</td><td>React Router route definitions</td></tr>
+</table>
+
+<h3>5.2 React Concepts Demonstrated</h3>
+<ul>
+  <li><strong>Components</strong> — modular UI pieces (e.g. ProductList, OrderForm, Navbar)</li>
+  <li><strong>Props</strong> — parent passes data/callbacks (e.g. products, onEdit, onDelete to ProductList)</li>
+  <li><strong>State</strong> — useState for forms, lists, loading and error messages</li>
+  <li><strong>Context</strong> — AuthContext shares authentication across the app</li>
+  <li><strong>fetch API</strong> — all HTTP calls via native fetch in api/http.js</li>
+</ul>
+
+<h3>5.3 Client Routes</h3>
+<table>
+  <tr><th>Route</th><th>Role</th><th>Page</th></tr>
+  <tr><td>/</td><td>Public</td><td>Landing</td></tr>
+  <tr><td>/login, /register</td><td>Public</td><td>Authentication</td></tr>
+  <tr><td>/customer</td><td>customer</td><td>Fuel catalog + order form</td></tr>
+  <tr><td>/customer/orders</td><td>customer</td><td>My orders</td></tr>
+  <tr><td>/customer/profile</td><td>customer</td><td>Addresses</td></tr>
+  <tr><td>/supplier</td><td>supplier</td><td>Products CRUD</td></tr>
+  <tr><td>/supplier/depots</td><td>supplier</td><td>Depots CRUD</td></tr>
+  <tr><td>/supplier/orders</td><td>supplier</td><td>Incoming orders</td></tr>
+  <tr><td>/driver</td><td>driver</td><td>Deliveries dashboard</td></tr>
+  <tr><td>/admin</td><td>admin</td><td>Users overview</td></tr>
+  <tr><td>/admin/orders</td><td>admin</td><td>All orders</td></tr>
+  <tr><td>/admin/deliveries</td><td>admin</td><td>All deliveries</td></tr>
+</table>
+
+<!-- ===================== 6. UI SCREENSHOTS ===================== -->
+<h2>6. UI Screenshots</h2>
+<p>
+Screenshots below are loaded from the <code>report_assets/</code> folder.
+Run the application (<code>npm run dev</code> and <code>cd client &amp;&amp; npm run dev</code>),
+capture each screen, and save PNG files using the filenames shown.
+See <code>report_assets/README.txt</code> for the full list.
+</p>
+
+<div class="screenshot">
+<p><strong>Figure 1 — Landing Page</strong></p>
+<p class="small">File: report_assets/01-landing.png</p>
+<img src="report_assets/01-landing.png" alt="Landing page" width="600" height="340">
+<p class="placeholder">[Screenshot: Home page — http://localhost:5173/]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 2 — Login Page</strong></p>
+<p class="small">File: report_assets/02-login.png</p>
+<img src="report_assets/02-login.png" alt="Login page" width="600" height="340">
+<p class="placeholder">[Screenshot: Login — customer@easyfuel.test]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 3 — Registration Page</strong></p>
+<p class="small">File: report_assets/03-register.png</p>
+<img src="report_assets/03-register.png" alt="Register page" width="600" height="340">
+<p class="placeholder">[Screenshot: Register with role selection]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 4 — Customer Catalog &amp; Order Form</strong></p>
+<p class="small">File: report_assets/04-customer-catalog.png</p>
+<img src="report_assets/04-customer-catalog.png" alt="Customer catalog" width="600" height="340">
+<p class="placeholder">[Screenshot: Customer catalog and place order form]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 5 — Customer My Orders</strong></p>
+<p class="small">File: report_assets/05-customer-orders.png</p>
+<img src="report_assets/05-customer-orders.png" alt="Customer orders" width="600" height="340">
+<p class="placeholder">[Screenshot: Customer orders list with status badges]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 6 — Supplier Products Management</strong></p>
+<p class="small">File: report_assets/06-supplier-products.png</p>
+<img src="report_assets/06-supplier-products.png" alt="Supplier products" width="600" height="340">
+<p class="placeholder">[Screenshot: Supplier products CRUD page]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 7 — Supplier Incoming Orders</strong></p>
+<p class="small">File: report_assets/07-supplier-orders.png</p>
+<img src="report_assets/07-supplier-orders.png" alt="Supplier orders" width="600" height="340">
+<p class="placeholder">[Screenshot: Supplier accept/assign driver workflow]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 8 — Driver Deliveries Dashboard</strong></p>
+<p class="small">File: report_assets/08-driver-deliveries.png</p>
+<img src="report_assets/08-driver-deliveries.png" alt="Driver deliveries" width="600" height="340">
+<p class="placeholder">[Screenshot: Driver deliveries and status update]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 9 — Admin Users Overview</strong></p>
+<p class="small">File: report_assets/09-admin-users.png</p>
+<img src="report_assets/09-admin-users.png" alt="Admin users" width="600" height="340">
+<p class="placeholder">[Screenshot: Admin users table]</p>
+</div>
+
+<div class="screenshot">
+<p><strong>Figure 10 — Admin Orders Overview</strong></p>
+<p class="small">File: report_assets/10-admin-orders.png</p>
+<img src="report_assets/10-admin-orders.png" alt="Admin orders" width="600" height="340">
+<p class="placeholder">[Screenshot: Admin all orders table]</p>
+</div>
+
+<!-- ===================== 7. HOW TO RUN ===================== -->
+<h2>7. How to Run the Project</h2>
+<ol>
+  <li>Install MongoDB and start it on <code>127.0.0.1:27017</code>.</li>
+  <li>Clone: <a href="https://github.com/WasifAli9/AWTLabMid">https://github.com/WasifAli9/AWTLabMid</a></li>
+  <li>Backend: <code>npm install</code> → copy <code>.env.example</code> to <code>.env</code> → <code>npm run dev</code></li>
+  <li>Frontend: <code>cd client</code> → <code>npm install</code> → <code>npm run dev</code></li>
+  <li>Open browser at <strong>http://localhost:5173</strong> and log in with seeded credentials above.</li>
+</ol>
+
+<h2>8. Conclusion</h2>
+<p>
+Easy Fuel demonstrates a complete MERN stack implementation with a multi-actor fuel delivery workflow,
+RESTful API design, Mongoose-based data modeling, JWT security, and an interactive React SPA.
+The system satisfies assignment requirements for SPA interactivity, server-side business logic,
+database CRUD operations, authentication, and role-based access across customer, supplier, driver,
+and admin users.
+</p>
+
+<p class="small">
+Document generated for submission. Open this file in Microsoft Word via File → Open → select EasyFuel_MERN_Report.html.
+To embed screenshots in Word: save PNG files to report_assets/ folder, then refresh or re-open the document.
+</p>
+
+</div>
+</body>
+</html>
